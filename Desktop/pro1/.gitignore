@@ -1,0 +1,52 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Virtual environment
+.venv/
+env/
+venv/
+
+# Flask instance folder and cache
+instance/
+.webassets-cache/
+
+# Environment variables
+.env
+*.env
+
+# Logs and local databases
+*.log
+*.sqlite3
+*.db
+
+# Model files and large outputs
+*.h5
+*.pkl
+*.joblib
+*.pt
+*.onnx
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# IDE configs
+.vscode/
+.idea/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.spec
+
+# Coverage and test artifacts
+.coverage
+htmlcov/
+.tox/
+.pytest_cache/
