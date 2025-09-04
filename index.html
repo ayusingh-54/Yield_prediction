@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Yield Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .form-section {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+
+        .results-section {
+            padding: 40px;
+            background: white;
+            border-left: 1px solid #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .predict-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            transform: scale(0.95);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .results-card.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .yield-value {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .confidence-score {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .input-summary {
+            background: #f8f9fa;
+            color: #333;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f44336;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .info-section {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .info-section h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .info-section p {
+            color: #424242;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-section {
+                border-left: none;
+                border-top: 1px solid #e0e0e0;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .form-section, .results-section {
+                padding: 20px;
+            }
+        }
+
+        .model-info {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 Crop Yield Prediction</h1>
+            <p>Advanced Machine Learning Model for Agricultural Yield Forecasting</p>
+        </div>
+        
+        <div class="content">
+            <div class="form-section">
+                <div class="info-section">
+                    <h3>How it works</h3>
+                    <p>Our advanced Gradient Boosting model analyzes agricultural parameters including crop type, season, geographical location, rainfall, and pesticide usage to predict crop yield with 97.82% accuracy.</p>
+                </div>
+
+                <div class="model-info">
+                    <strong>Model Performance:</strong> R² Score: 97.82% | RMSE: 122.74
+                </div>
+                
+                <form id="predictionForm">
+                    <div class="form-group">
+                        <label for="crop">Crop Type:</label>
+                        <select id="crop" name="crop" required>
+                            <option value="">Select a crop...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="season">Season:</label>
+                        <select id="season" name="season" required>
+                            <option value="">Select a season...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="state">State/Region:</label>
+                        <select id="state" name="state" required>
+                            <option value="">Select a state...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rainfall">Annual Rainfall (mm):</label>
+                        <input type="number" id="rainfall" name="annual_rainfall" 
+                               min="0" max="10000" step="0.1" 
+                               placeholder="e.g., 1200" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pesticide">Pesticide Usage:</label>
+                        <input type="number" id="pesticide" name="pesticide" 
+                               min="0" max="100000" step="0.01" 
+                               placeholder="e.g., 5000" required>
+                    </div>
+                    
+                    <button type="submit" class="predict-btn" id="predictBtn">
+                        🔮 Predict Crop Yield
+                    </button>
+                </form>
+            </div>
+            
+            <div class="results-section">
+                <h2>Prediction Results</h2>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing agricultural parameters...</p>
+                </div>
+                
+                <div class="error" id="error"></div>
+                
+                <div class="results-card" id="results">
+                    <h3>Predicted Crop Yield</h3>
+                    <div class="yield-value" id="yieldValue">--</div>
+                    <div class="confidence-score" id="confidenceScore">
+                        Model Confidence: --%
+                    </div>
+                    
+                    <div class="input-summary" id="inputSummary">
+                        <h4>Input Summary</h4>
+                        <div id="summaryContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        
+        // Load dropdown options on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDropdownOptions();
+            
+            // Add form submit handler
+            document.getElementById('predictionForm').addEventListener('submit', handleFormSubmit);
+        });
+
+        async function loadDropdownOptions() {
+            try {
+                // Load crops
+                const cropsResponse = await fetch(`${API_BASE_URL}/crops`);
+                const cropsData = await cropsResponse.json();
+                populateDropdown('crop', cropsData.crops);
+                
+                // Load seasons
+                const seasonsResponse = await fetch(`${API_BASE_URL}/seasons`);
+                const seasonsData = await seasonsResponse.json();
+                populateDropdown('season', seasonsData.seasons);
+                
+                // Load states
+                const statesResponse = await fetch(`${API_BASE_URL}/states`);
+                const statesData = await statesResponse.json();
+                populateDropdown('state', statesData.states);
+                
+            } catch (error) {
+                console.error('Error loading dropdown options:', error);
+                showError('Failed to load form options. Please refresh the page.');
+            }
+        }
+
+        function populateDropdown(elementId, options) {
+            const select = document.getElementById(elementId);
+            options.forEach(option => {
+                const optionElement = document.createElement('option');
+                optionElement.value = option;
+                optionElement.textContent = option;
+                select.appendChild(optionElement);
+            });
+        }
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const requestData = {
+                crop: formData.get('crop'),
+                season: formData.get('season'),
+                state: formData.get('state'),
+                annual_rainfall: parseFloat(formData.get('annual_rainfall')),
+                pesticide: parseFloat(formData.get('pesticide'))
+            };
+            
+            await makePrediction(requestData);
+        }
+
+        async function makePrediction(data) {
+            showLoading();
+            hideError();
+            hideResults();
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Prediction failed');
+                }
+                
+                const result = await response.json();
+                displayResults(result);
+                
+            } catch (error) {
+                console.error('Prediction error:', error);
+                showError(error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayResults(result) {
+            const yieldValue = document.getElementById('yieldValue');
+            const confidenceScore = document.getElementById('confidenceScore');
+            const summaryContent = document.getElementById('summaryContent');
+            
+            // Display yield value
+            yieldValue.textContent = result.predicted_yield.toFixed(4);
+            
+            // Display confidence score
+            const confidencePercent = (result.confidence_score * 100).toFixed(2);
+            confidenceScore.textContent = `Model Confidence: ${confidencePercent}%`;
+            
+            // Display input summary
+            summaryContent.innerHTML = '';
+            Object.entries(result.input_summary).forEach(([key, value]) => {
+                const item = document.createElement('div');
+                item.className = 'summary-item';
+                item.innerHTML = `
+                    <span><strong>${formatLabel(key)}:</strong></span>
+                    <span>${value}</span>
+                `;
+                summaryContent.appendChild(item);
+            });
+            
+            showResults();
+        }
+
+        function formatLabel(key) {
+            return key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('predictBtn').disabled = true;
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('show');
+            document.getElementById('predictBtn').disabled = false;
+        }
+
+        function showResults() {
+            document.getElementById('results').classList.add('show');
+        }
+
+        function hideResults() {
+            document.getElementById('results').classList.remove('show');
+        }
+
+        function showError(message) {
+            const errorElement = document.getElementById('error');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+
+        function hideError() {
+            document.getElementById('error').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
